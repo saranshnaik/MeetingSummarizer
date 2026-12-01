@@ -1,6 +1,17 @@
 # Meeting Summarizer & Action Items Extractor
 
-## About
+An AI meeting assistant that transcribes meetings, writes structured summaries, extracts action items and carries them out through Gmail, Google Calendar and Google Tasks using LLM agents.
+
+![Python](https://img.shields.io/badge/Python-FastAPI-009688)
+![Next.js](https://img.shields.io/badge/UI-Next.js%2015-black)
+![Docker](https://img.shields.io/badge/docker-compose-2496ED)
+![LLM](https://img.shields.io/badge/LLM-Ollama-lightgrey)
+
+## Demo
+
+N/A: no screenshot or recording is committed yet. After the Quickstart, the app is at http://localhost:3000 and the API docs at http://localhost:8000/docs.
+
+## Problem
 
 An AI-powered meeting assistant that:
 
@@ -21,8 +32,6 @@ The system currently supports:
 * Action Assignment Workflows (through Google Calendar)
 
 and uses a multi-stage agentic architecture for planning, execution, reflection, evaluation, and real-time monitoring.
-
----
 
 ## Features
 
@@ -58,11 +67,9 @@ Reflection Validation
 Final Result
 ```
 
----
+### Current capabilities
 
-## Current Capabilities
-
-### Meeting Processing
+#### Meeting Processing
 
 * Audio file ingestion
 * Video file ingestion
@@ -73,7 +80,7 @@ Final Result
 * Editable action cards
 * End-to-end meeting validation
 
-### Agentic Execution
+#### Agentic Execution
 
 * Planner Agent
 * Execution Agent
@@ -82,13 +89,13 @@ Final Result
 * Tool selection and execution planning
 * Reflection-based execution review
 
-### Google Workspace Integrations
+#### Google Workspace Integrations
 
 * Gmail
 * Google Calendar
 * Google Tasks
 
-### Validation & Evaluation
+#### Validation & Evaluation
 
 * Summary validation
 * Action extraction validation
@@ -96,7 +103,7 @@ Final Result
 * Execution validation
 * Reflection validation
 
-### Authentication & User Management
+#### Authentication & User Management
 
 * JWT authentication
 * User registration
@@ -105,14 +112,14 @@ Final Result
 * Password hashing
 * Authentication middleware
 
-### Prompt Management
+#### Prompt Management
 
 * Dynamic prompt management
 * Prompt versioning
 * Admin prompt editor
 * Runtime prompt updates
 
-### Real-Time Status Updates
+#### Real-Time Status Updates
 
 * WebSocket-based status streaming
 * Live meeting processing progress
@@ -122,7 +129,7 @@ Final Result
 * Real-time pipeline monitoring
 * Automatic Alembic migrations
 
-### Observability
+#### Observability
 
 * Structured logging
 * Application tracing
@@ -131,11 +138,90 @@ Final Result
 * WebSocket event monitoring
 * Log viewing endpoints
 
----
+### Admin prompt management
 
-## Tech Stack
+```text
+http://localhost:3000/admin
+```
 
-### Backend
+Administrators can:
+
+* Create prompts
+* Edit prompts
+* Rollback to prompt versions
+* View system logs
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User] --> FE["Next.js frontend<br/>Zustand stores"]
+    FE -->|REST + WebSocket status| BE["FastAPI backend"]
+    BE --> TR["Faster-Whisper<br/>transcription"]
+    BE --> LLM["Ollama (local LLM)"]
+    BE --> AG["Agents: planner → execution → reflection"]
+    AG --> VAL["Validators / evaluation"]
+    AG --> G["Google Workspace<br/>Gmail, Calendar, Tasks"]
+    BE --> DB[("PostgreSQL<br/>SQLAlchemy + Alembic")]
+```
+
+The services run together under Docker Compose:
+
+```text
+docker-compose
+├── frontend     (Next.js)
+├── backend      (FastAPI)
+├── postgres     (PostgreSQL)
+├── ollama       (Local LLM server)
+└── ollama-init  (Download models)
+```
+
+### Database
+
+Current persistence layer:
+
+* PostgreSQL
+* SQLAlchemy ORM
+* Repository Pattern
+
+Database schema is version-controlled using Alembic migrations.
+
+Models currently include:
+
+* User
+* Prompt
+
+### State management
+
+Frontend global state is managed using Zustand.
+
+Stores include:
+
+* Action Store
+* Authentication Store
+* Meeting Store
+* Prompt Store
+* WebSocket Store
+
+### Backend highlights
+
+* **Agents** — Planner, Execution, and Reflection agents responsible for action planning and execution review.
+* **Pipelines** — End-to-end meeting processing, planning, execution, and reflection workflows.
+* **Evaluation** — Validation framework for summaries, actions, plans, execution results, and reflections.
+* **Integrations** — Google Workspace, Ollama, Whisper, and authentication integrations.
+* **Observability** — Structured logging, tracing, and monitoring.
+
+### Frontend highlights
+
+* **Next.js App Router** architecture.
+* **Zustand** for global state management.
+* **WebSocket-powered** real-time status updates.
+* **Admin dashboard** for prompt management.
+* **Modular UI components** for actions, summaries, execution results, and uploads.
+
+## Tech stack
+
+#### Backend
 
 * FastAPI
 * Python
@@ -150,7 +236,7 @@ Final Result
 * WebSockets
 * Docker
 
-### Frontend
+#### Frontend
 
 * Next.js 15
 * TypeScript
@@ -160,67 +246,13 @@ Final Result
 * Axios
 * Docker
 
----
+## Quickstart (Docker)
 
-## Running the Project
-
-### Prerequisites
-
-Required
-
-* Docker Desktop
-* Docker Compose
-
-Optional (for local development)
-
-* Python 3.12
-* UV
-* Node.js
-* npm
-
----
-
-### Environment Setup
-
-Copy
-
-.env.example
-
-to
-
-.env
-
-and configure the required environment variables.
-
----
-
-### Google Workspace Setup
-
-#### 1. Create A Google Cloud Project
-
-Enable:
-
-* Gmail API
-* Google Calendar API
-* Google Tasks API
-
-#### 2. Download Credentials
-
-Download and place the `credentials.json` file inside `backend/config/`.
-
-`token.json` will be generated automatically after authentication.
-
-#### 3. Configure Access
-
-When app runs for the first time, grant access required for:
-
-* Gmail
-* Google Calendar
-* Google Tasks
-
----
-
-### Docker Setup
+```bash
+git clone https://github.com/saranshnaik/MeetingSummarizer.git && cd MeetingSummarizer
+cp .env.example .env        # then fill in the values (see Environment Setup below)
+docker compose up --build
+```
 
 Run
 
@@ -248,7 +280,61 @@ To Rebuild:
 docker compose up --build
 ```
 
----
+Google Workspace access needs a Google Cloud project and credentials; the steps are under *Google Workspace Setup* below.
+
+## Local development (without Docker)
+
+
+
+### Prerequisites
+
+Required
+
+* Docker Desktop
+* Docker Compose
+
+Optional (for local development)
+
+* Python 3.12
+* UV
+* Node.js
+* npm
+
+### Environment Setup
+
+Copy
+
+.env.example
+
+to
+
+.env
+
+and configure the required environment variables.
+
+### Google Workspace Setup
+
+#### 1. Create A Google Cloud Project
+
+Enable:
+
+* Gmail API
+* Google Calendar API
+* Google Tasks API
+
+#### 2. Download Credentials
+
+Download and place the `credentials.json` file inside `backend/config/`.
+
+`token.json` will be generated automatically after authentication.
+
+#### 3. Configure Access
+
+When app runs for the first time, grant access required for:
+
+* Gmail
+* Google Calendar
+* Google Tasks
 
 ### Local Development (Optional)
 
@@ -283,15 +369,11 @@ uvicorn main:app --reload
 * Backend: `http://localhost:8000`
 * Swagger Docs: `http://localhost:8000/docs`
 
----
-
 ### Database Initialization
 
 Database tables are created automatically on application startup through SQLAlchemy metadata initialization.
 
 Admin user and seed prompts are automatically inserted on application startup.
-
----
 
 ### Frontend Setup
 
@@ -317,24 +399,7 @@ npm run dev
 
 * Frontend: `http://localhost:3000`
 
----
-
-## Admin Prompt Management
-
-```text
-http://localhost:3000/admin
-```
-
-Administrators can:
-
-* Create prompts
-* Edit prompts
-* Rollback to prompt versions
-* View system logs
-
----
-
-## Project Structure
+## Project structure
 
 ```text
 backend/
@@ -397,78 +462,28 @@ frontend/
 ...
 ```
 
----
+## Results / metrics
 
-## Backend Highlights
+N/A: no evaluation numbers are published in this repository. Output quality is checked at run time by the validation and evaluation agents described under Features.
 
-* **Agents** — Planner, Execution, and Reflection agents responsible for action planning and execution review.
-* **Pipelines** — End-to-end meeting processing, planning, execution, and reflection workflows.
-* **Evaluation** — Validation framework for summaries, actions, plans, execution results, and reflections.
-* **Integrations** — Google Workspace, Ollama, Whisper, and authentication integrations.
-* **Observability** — Structured logging, tracing, and monitoring.
+## Limitations & roadmap
 
----
-
-## Frontend Highlights
-
-* **Next.js App Router** architecture.
-* **Zustand** for global state management.
-* **WebSocket-powered** real-time status updates.
-* **Admin dashboard** for prompt management.
-* **Modular UI components** for actions, summaries, execution results, and uploads.
-
----
-
-## Database
-
-Current persistence layer:
-
-* PostgreSQL
-* SQLAlchemy ORM
-* Repository Pattern
-
-Database schema is version-controlled using Alembic migrations.
-
-Models currently include:
-
-* User
-* Prompt
-
----
-
-## Deployment Architecture
-
-docker-compose
-
-├── frontend     (Next.js)
-├── backend      (FastAPI)
-├── postgres     (PostgreSQL)
-├── ollama       (Local LLM server)
-└── ollama-init  (Download models)
-
----
-
-## State Management
-
-Frontend global state is managed using Zustand.
-
-Stores include:
-
-* Action Store
-* Authentication Store
-* Meeting Store
-* Prompt Store
-* WebSocket Store
-
----
-
-## Current Limitations
+### Current limitations
 
 * No meeting history persistence
 * No user-specific Google OAuth
 * Limited evaluation analytics dashboard
 * WebSocket events are currently in-memory and non-persistent
 
-## Author
+### Roadmap
 
-**Saransh**
+Derived from the limitations above: meeting history persistence, per-user Google OAuth, an evaluation analytics dashboard, persistent WebSocket events.
+
+## References
+
+- Ollama, Faster-Whisper, FastAPI, SQLAlchemy, Alembic, Next.js, Zustand and Google Workspace API documentation.
+- Author: Saransh.
+
+## License
+
+No license granted; all rights reserved.
