@@ -464,7 +464,15 @@ frontend/
 
 ## Results / metrics
 
-N/A: no evaluation numbers are published in this repository. Output quality is checked at run time by the validation and evaluation agents described under Features.
+Measured by the author during development, on local models served by Ollama:
+
+| Metric | Result |
+|---|---|
+| End-to-end processing of a 45-minute meeting (transcription, summary, action items) | ~5 minutes |
+| False-positive action items across 4 test meetings | 5 → 0 with the four-stage pipeline (planning, execution, reflection, validation), which verifies each action item 3 times before execution |
+| Status update latency to the UI (WebSocket, optimistic UI) | < 300 ms |
+
+The test meetings and raw measurements are not part of this repository. Output quality is also checked at run time by the validation and evaluation agents described under Features.
 
 ## Limitations & roadmap
 
